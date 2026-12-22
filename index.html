@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>1111落點分析廣告版位假想頁面（現站對照版）</title>
+<style>
+:root{--bg:#eef3f9;--panel:#fff;--ink:#17233b;--muted:#5b6b85;--line:#d8e0ec;--navy:#005b9f;--navy2:#004a82;--sky:#e8f1fa;--ad:#e8590c;--ad-ink:#9a3d02;--warn:#b3261e;--chip:#eef3fb;--shadow:0 10px 30px rgba(18,42,84,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1420;--panel:#16202f;--ink:#e8eef7;--muted:#a3b2c8;--line:#2a3a50;--navy:#7fb0f2;--chip:#1b2c45;--ad-ink:#ffb37a;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{min-height:40px;font:inherit;cursor:pointer}
+.wrap{max-width:1380px;margin:0 auto;padding:28px 20px 64px}
+.kicker{display:inline-block;background:var(--navy2);color:#fff;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;letter-spacing:.06em}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.25;margin:14px 0 8px}
+.lede{color:var(--muted);max-width:900px;margin:0}
+.source{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;box-shadow:var(--shadow)}
+.source h2{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.source ul{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}
+.source li{margin:4px 0}.source strong{color:var(--ink)}
+.source .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-top:12px}
+.legend{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700}
+.swatch{width:52px;height:30px;border:2px dashed var(--ad);border-radius:6px;background:repeating-linear-gradient(45deg,#fff1e6 0 8px,transparent 8px 16px)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:14px;margin:20px 0 6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.card .num{font-size:29px;font-weight:800;color:var(--navy);line-height:1.15;font-variant-numeric:tabular-nums}
+.card .lab{font-weight:700;margin-top:2px}.card .sub{color:var(--muted);font-size:13.5px;margin-top:4px}
+.card.alert{border-color:#f0b8a6}.card.alert .num{color:var(--warn);font-size:22px;padding-top:6px}
+.tabs{position:sticky;top:0;z-index:30;display:flex;gap:8px;flex-wrap:wrap;background:var(--bg);padding:16px 0 12px;margin-top:14px}
+.tab{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:700}
+.tab[aria-selected="true"]{background:#005b9f;border-color:#005b9f;color:#fff}
+.panel[hidden]{display:none}.panel-head{margin:8px 0 4px}
+.panel-head h2{font-size:24px;margin:0 0 6px}.panel-head p{margin:0;color:var(--muted);max-width:960px}
+.pv{font-weight:800;color:var(--navy)}
+.devices{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap;margin-top:18px}
+.device-col{flex:1 1 600px;min-width:0}.device-col.phone-col{flex:0 1 390px}
+.device-label{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.device-label .t{font-size:17px;font-weight:800}.device-label .s{color:var(--muted);font-size:13.5px}
+.frame{background:#e8f1fa;color:#1c2733;border:1px solid #c9d4e4;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);position:relative}
+.frame-bar{display:flex;align-items:center;gap:6px;background:#e9eef6;padding:9px 14px;border-bottom:1px solid #d8e0ec}
+.frame-bar i{width:11px;height:11px;border-radius:50%;background:#c3cede;display:block;flex:none}
+.frame-bar .url{margin-left:8px;background:#fff;border:1px solid #d8e0ec;border-radius:8px;font-size:12.5px;color:#5b6b85;padding:3px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* --- 現站風格 mock --- */
+.site-head{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;gap:14px;padding:12px 20px;flex-wrap:wrap;border-bottom:1px solid #eef2f7}
+.logo{font-weight:900;font-size:18px;white-space:nowrap}.logo .r{color:#e60012}.logo .b{color:#005b9f;font-style:italic}
+.site-head nav{display:flex;gap:13px;font-size:13px;color:#333;flex-wrap:wrap}
+.site-head nav span::after{content:" ⌄";color:#888}
+.login{margin-left:auto;background:#005b9f;color:#fff;border-radius:999px;padding:6px 20px;font-weight:700;font-size:14px}
+.reg{font-size:14px;color:#333}
+.phone .site-head nav,.phone .reg{display:none}
+.phone .site-head{padding:12px 16px}
+.site-body{padding:18px 22px 4px}.phone .site-body{padding:14px 14px 4px}
+.marquee{background:#fff;border-radius:12px;padding:13px 18px;font-size:13.5px;display:flex;gap:22px;overflow:hidden;white-space:nowrap;color:#333}
+.marquee b{color:#f07800;font-weight:400}
+.wcard{background:#fff;border-radius:16px;padding:24px 26px;margin-top:18px}
+.phone .wcard{padding:20px 16px}
+.notice{background:#fdf6e9;border-radius:10px;padding:10px 14px;font-size:13.5px;color:#444}
+.wcard h3{font-size:24px;margin:16px 0 14px}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.pill{border:1px solid #d5dbe3;background:#fff;border-radius:999px;padding:9px 26px;font-size:14.5px;color:#555}
+.pill.on{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+.pill.blue.on{background:#005b9f;border-color:#005b9f}
+.hr{border-top:1px solid #e6ebf1;margin:18px 0}
+.f-label{font-weight:800;margin:6px 0 12px}
+.score-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.phone .score-grid{grid-template-columns:repeat(2,1fr)}
+.field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px}
+.select{background:#f4f6f8;border-radius:999px;padding:11px 16px;color:#9aa3ad;font-size:13.5px;display:flex;justify-content:space-between}
+.apcs{display:grid;grid-template-columns:1fr 1fr 2.2fr;gap:16px}
+.phone .apcs{grid-template-columns:1fr 1fr}
+.apcs .wide{grid-column:auto}.phone .apcs .wide{grid-column:1/-1}
+.interest{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.phone .interest{grid-template-columns:1fr}
+.radios{display:flex;gap:22px;justify-content:center;margin:20px 0 14px;font-size:14.5px}
+.radios span::before{content:"○ "}
+.big-cta{display:block;width:min(420px,100%);margin:0 auto;background:#005b9f;color:#fff;text-align:center;border-radius:999px;padding:15px;font-size:17px;font-weight:800}
+.sec-t{font-size:22px;font-weight:800;margin:30px 0 6px}
+.sec-t small{font-size:14px;color:#005b9f;margin-left:10px}
+.path-cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:14px}
+.phone .path-cols{grid-template-columns:1fr}
+.path-cols p{color:#555;font-size:14px;margin:4px 0 14px}
+.path-cols b{font-size:14.5px}
+.flow{background:#f2f4f6;border-radius:14px;padding:18px;text-align:center}
+.flow h4{color:#005b9f;margin:0 0 14px;font-size:19px}
+.flow .box{background:#fff;border:1px solid #333;border-radius:10px;padding:9px 6px;font-size:13px}
+.flow .row4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.flow .end{background:#005b9f;color:#fff;border-radius:10px;padding:11px;font-weight:700}
+.news-band{background:#fff;margin:26px -22px 0;padding:24px 22px 8px}
+.phone .news-band{margin:22px -14px 0;padding:20px 14px 8px}
+.news-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px}
+.news-head .sec-t{margin:0}
+.news-tabs{display:flex;gap:18px;font-size:14px;color:#666}
+.news-tabs b{color:#005b9f;border-bottom:2px solid #005b9f;padding-bottom:3px}
+.news-cols{display:grid;grid-template-columns:2fr 1fr;gap:24px;margin-top:16px}
+.phone .news-cols{grid-template-columns:1fr}
+.hero-img{border-radius:12px;background:linear-gradient(120deg,#fdf3e3,#dcebf8);min-height:190px;display:grid;place-items:center;text-align:center;padding:20px}
+.hero-img b{font-size:26px;color:#0b3d66;line-height:1.35}
+.news-item{display:flex;gap:12px;justify-content:space-between;padding:12px 0;border-bottom:1px solid #eef1f5}
+.news-item b{font-size:14.5px;line-height:1.45;display:block}
+.news-item span{color:#8a94a3;font-size:12.5px}
+.nthumb{flex:0 0 86px;height:58px;border-radius:8px;background:linear-gradient(135deg,#bcd4f5,#7fa8dd)}
+.news-band .hot{border-top:1px solid #e6ebf1;margin-top:16px;padding-top:16px}
+.news-band .hot .ad,.phone .news-band .ad-320x100{margin:24px auto 16px}
+.hot h4{margin:0 0 4px;font-size:17px}.hot h4 .r{color:#e60012;font-style:italic}
+.hot-item{padding:11px 0;border-bottom:1px solid #eef1f5}
+.hot-item .tag{display:inline-block;background:#e6f4f1;color:#0a7a6d;font-size:12px;border-radius:6px;padding:2px 8px;margin-bottom:5px}
+.hot-item b{display:block;font-size:14px;line-height:1.45}
+.hot-item span{color:#8a94a3;font-size:12px}
+.act-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.phone .act-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:100%;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
+.phone .act-grid::-webkit-scrollbar{display:none}
+.phone .act{flex:0 0 72%;scroll-snap-align:start;min-height:170px}
+.act{border-radius:16px;min-height:190px;padding:18px;color:#fff;font-weight:800;font-size:19px;line-height:1.4}
+.act small{display:block;font-weight:400;font-size:12.5px;margin-top:8px;line-height:1.6}
+.act.a1{background:linear-gradient(160deg,#dff3f0,#bfe6dd);color:#0b5a8a}
+.act.a2{background:#4a90e2}.act.a3{background:#2e3a4a}.act.a4{background:#7ec3ee}
+.site-foot{background:#fff;margin-top:28px;padding:24px 22px;color:#666;font-size:13px}
+.foot-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px}
+.foot-cols b{color:#222;display:block;margin-bottom:8px}
+.foot-cols span{display:block;margin:4px 0}
+.copy{border-top:1px solid #eef1f5;margin-top:18px;padding-top:14px;text-align:center;color:#98a2b0;font-size:12.5px}
+.to-top{position:absolute;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #dfe6ee;display:grid;place-items:center;color:#666;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+/* 文章 */
+.article-wrap{background:#fff;margin:-18px -22px 0;padding:30px 34px 6px}
+.phone .article-wrap{margin:-14px -14px 0;padding:22px 18px 6px}
+.article-wrap .date{color:#8a94a3;font-size:13.5px}
+.article-wrap h3{font-size:27px;line-height:1.4;margin:8px 0 18px}
+.phone .article-wrap h3{font-size:22px}
+.main-img{border-radius:12px;background:linear-gradient(120deg,#dcebf8,#fdf3e3);min-height:220px;display:grid;place-items:center;color:#0b3d66;font-weight:800;font-size:20px;text-align:center;padding:20px}
+.article-wrap p{color:#2c3c56;font-size:15.5px;line-height:1.9;margin:0 0 16px}
+.article-wrap h4{font-size:18px;margin:22px 0 8px}
+.inline-cta{color:#005b9f;font-weight:800;text-decoration:underline}
+.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tag-row span{background:#eef3fb;color:#23406e;border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700}
+.other-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 8px}
+.phone .other-grid{grid-template-columns:1fr}
+.other-card{border:1px solid #e3eaf4;border-radius:14px;overflow:hidden}
+.other-card .nthumb{width:100%;height:110px;border-radius:0}
+.other-card div{padding:14px}.other-card b{font-size:15px;line-height:1.45;display:block}
+.other-card span{color:#8a94a3;font-size:12.5px}
+/* 繁星 */
+.page-title{font-size:27px;font-weight:900;margin:10px 0 4px}
+.carousel{background:#fff;border-radius:16px;margin-top:16px;padding:26px;min-height:210px;position:relative;display:grid;place-items:center;text-align:center}
+.carousel b{font-size:23px;color:#0b3d66}
+.carousel .pager{position:absolute;right:18px;bottom:14px;color:#8a94a3;font-size:13px}
+.carousel .dots{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);letter-spacing:6px;color:#c4d2e2;font-size:11px}
+.glossary{background:#fff;border-radius:16px;padding:22px 26px;margin-top:18px}
+.glossary h4{margin:0 0 10px;font-size:18px}
+.glossary p{color:#555;font-size:14px;margin:6px 0}
+.search-pill{background:#fff;border:1.5px solid #d5dbe3;border-radius:999px;padding:12px 20px;color:#9aa3ad;font-size:14px;margin-top:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{background:#fff;border:1px solid #d5e2f3;color:#23406e;border-radius:999px;padding:6px 15px;font-size:13.5px;font-weight:700}
+.chip.on{background:#005b9f;color:#fff;border-color:#005b9f}
+.tbl{background:#fff;border-radius:16px;overflow:hidden;margin-top:14px}
+.tbl table{width:100%;border-collapse:collapse;font-size:13.5px}
+.tbl th{background:#eef4fb;color:#23406e;text-align:left;padding:12px 14px;white-space:nowrap}
+.tbl td{padding:12px 14px;border-top:1px solid #eef1f5;color:#333}
+.phone .tbl th:nth-child(3),.phone .tbl td:nth-child(3){display:none}
+.load-more{display:block;width:min(340px,100%);margin:18px auto 4px;text-align:center;border:1.5px solid #005b9f;color:#005b9f;border-radius:999px;padding:12px;font-weight:800;background:#fff}
+/* 廣告 */
+.ad{margin:20px auto;border:2px dashed var(--ad);border-radius:10px;background:repeating-linear-gradient(45deg,#fff1e6 0 12px,#ffe4cf 12px 24px);color:#9a3d02;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;text-align:center;padding:8px 12px;gap:4px 10px;position:relative;z-index:2}
+.ad .ad-tag{font-weight:900;letter-spacing:.1em;font-size:12.5px;white-space:nowrap}
+.ad .ad-size{font-size:21px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ad .ad-code{font-weight:800;font-size:13px;background:#e8590c;color:#fff;border-radius:6px;padding:1px 9px;white-space:nowrap}
+.ad .ad-note{flex:0 0 100%;font-size:12px;line-height:1.35;color:#b45a1b}
+.ad-320x100{width:min(320px,100%);aspect-ratio:320/100;height:auto}
+.ad-300x250{width:min(300px,100%);aspect-ratio:300/250;height:auto;flex-direction:column;flex-wrap:nowrap;gap:6px;padding:16px}
+.ad-300x250 .ad-size{font-size:30px}
+.ad-300x250 .ad-note{flex:none;max-width:240px}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0 6px}
+.spec{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);display:flex;gap:18px;align-items:center}
+.spec-diagram{flex:none;border:2px dashed var(--ad);border-radius:8px;background:repeating-linear-gradient(45deg,#fff1e6 0 10px,#ffe4cf 10px 20px);display:grid;place-items:center;color:var(--ad-ink);font-weight:900;font-variant-numeric:tabular-nums;text-align:center;line-height:1.25}
+.spec-a{width:160px;height:50px;font-size:15px}
+.spec-b{width:96px;height:80px;font-size:15px}
+.spec h2{margin:0 0 4px;font-size:18px}
+.spec p{margin:0;color:var(--muted);font-size:14px}
+.spec .count{display:inline-block;margin-top:8px;background:#e8590c;color:#fff;font-weight:800;font-size:12.5px;border-radius:999px;padding:2px 11px}
+@media(max-width:760px){.specs{grid-template-columns:1fr}.spec{align-items:flex-start}}
+.ad.flush{margin-left:0;margin-right:0;width:100%}
+.ad-full{width:100%;margin-left:0;margin-right:0}
+.ad-300x250.ad-full{width:100%}
+.ad-300x250.ad-full .ad-size{font-size:24px}
+/* 首頁桌機「升學News＋PeiPei熱聊」：依完整截圖重做（僅此區，不影響手機 mock） */
+.desktop-news{padding:26px 28px 30px;background:#fff}
+.desktop-news .news-head{flex-wrap:nowrap;align-items:baseline;border-bottom:1px solid #e3e9f0;padding-bottom:14px}
+.desktop-news .news-head .sec-t{white-space:nowrap;font-size:27px;line-height:1.2;color:#123a5f;margin:0}
+.desktop-news .news-tabs{flex-wrap:nowrap;white-space:nowrap;margin-left:auto;font-size:14.5px;color:#7a8699;gap:26px}
+.desktop-news .news-tabs b{color:#005b9f;border-bottom:2px solid #005b9f;padding-bottom:4px}
+.dn-cols{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:40px;align-items:start;margin-top:22px}
+.dn-hero{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/10;background:linear-gradient(115deg,#f7ecd9 0%,#eef3e8 42%,#d9e9f4 100%)}
+.dn-hero::before{content:"";position:absolute;left:-8%;bottom:-34%;width:62%;height:72%;border-radius:50%;background:radial-gradient(closest-side,rgba(140,175,120,.55),rgba(140,175,120,0))}
+.dn-hero::after{content:"";position:absolute;right:-6%;top:-30%;width:55%;height:70%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(255,255,255,0))}
+.dn-hero-title{position:absolute;z-index:2;top:11%;right:7%;text-align:center;color:#0b2f5c;font-weight:900;font-size:clamp(21px,2.6vw,34px);line-height:1.28;letter-spacing:.02em}
+.dn-hero-title span{background:linear-gradient(transparent 78%,#f2c94c 78%,#f2c94c 94%,transparent 94%);padding:0 .08em}
+.dn-hero-overlay{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:34px 18px 15px;background:linear-gradient(transparent,rgba(10,25,45,.62));color:#fff}
+.dn-hero-meta{display:flex;align-items:center;gap:10px;font-size:12.5px;margin-bottom:7px}
+.dn-hero-meta .chip{background:#fff;color:#23406e;border:none;border-radius:6px;padding:2px 9px;font-weight:700;font-size:12px}
+.dn-hero-overlay p{margin:0;font-weight:800;font-size:15.5px;line-height:1.45;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.dn-list{min-width:0}
+.dn-item{display:flex;align-items:center;gap:18px;padding:15px 0;border-bottom:1px solid #e8edf3}
+.dn-item:first-child{padding-top:2px}
+.dn-item>div:first-child{min-width:0;flex:1}
+.dn-item b{display:block;font-size:15.5px;line-height:1.5;color:#16283f}
+.dn-item span{display:block;margin-top:5px;color:#8a94a3;font-size:12.5px}
+.dn-thumb{flex:0 0 108px;width:108px;height:64px;border-radius:8px;background:linear-gradient(135deg,#cfe0f2,#8fb4dd)}
+.dn-item:nth-child(2) .dn-thumb{background:linear-gradient(135deg,#f6dfba,#eebd7f)}
+.dn-item:nth-child(3) .dn-thumb{background:linear-gradient(135deg,#d6ecdd,#93c7a8)}
+.dn-more{text-align:right;padding-top:14px;color:#005b9f;font-weight:700;font-size:14px}
+.dn-hot{border-top:1px solid #dfe6ee;margin-top:26px;padding-top:22px}
+.dn-hot-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.dn-hot-head h4{margin:0;font-size:19px;color:#16283f;white-space:nowrap}
+.dn-hot-head h4 .pei{color:#e60012;font-style:italic;font-weight:900;font-size:25px;letter-spacing:-.02em}
+.dn-hot-head h4 .pei i{color:#16283f;font-style:italic}
+.dn-hot-head .more{color:#0a7a6d;font-weight:700;font-size:14px;white-space:nowrap}
+.dn-hot-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+.dn-hot-col{display:flex;flex-direction:column;padding:2px 18px 4px;border-left:1px solid #e3e9f0;min-width:0}
+.dn-hot-col:first-child{border-left:none;padding-left:0}
+.dn-hot-col:last-child{padding-right:0}
+.dn-tag{align-self:flex-start;border:1px solid #bfe3da;background:#f2faf7;color:#0a7a6d;font-size:12px;font-weight:700;border-radius:6px;padding:3px 9px;margin-bottom:11px;white-space:nowrap}
+.dn-hot-col b{font-size:15px;line-height:1.55;color:#16283f}
+.dn-hot-meta{margin-top:auto;padding-top:16px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:#8a94a3;font-size:11.5px;white-space:nowrap}
+.dn-hot-meta .counts{flex:none;color:#6b7889}
+.desktop-news .ad-320x100{width:min(320px,100%);aspect-ratio:320/100;height:auto;margin:28px auto 0}
+@media(max-width:900px){
+.dn-cols{grid-template-columns:minmax(0,1fr);gap:22px}
+.dn-hot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 0}
+.dn-hot-col:nth-child(3){border-left:none;padding-left:0}
+}
+@media(max-width:640px){
+.desktop-news{padding:22px 16px 26px}
+.desktop-news .news-head{flex-wrap:wrap}
+.desktop-news .news-head .sec-t{font-size:22px}
+.desktop-news .news-tabs{font-size:13px;gap:14px}
+.dn-thumb{flex-basis:92px;width:92px;height:55px}
+.dn-hot-grid{grid-template-columns:minmax(0,1fr);gap:20px}
+.dn-hot-col{border-left:none;padding:0 0 16px;border-bottom:1px solid #e8edf3}
+.dn-hot-col:last-child{border-bottom:none;padding-bottom:0}
+}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:24px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.note h3{margin:0 0 8px;font-size:16.5px}.note ul{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}
+.note li{margin:4px 0}.note li strong{color:var(--ink)}
+.note.red{border-color:#f0b8a6}.note.red h3{color:var(--warn)}
+.table-wrap{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);margin-top:18px}
+.inv{width:100%;border-collapse:collapse;font-size:14.5px}
+.inv th{background:#005b9f;color:#fff;text-align:left;padding:12px 14px;font-size:13.5px;white-space:nowrap}
+.inv td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+.inv tr:nth-child(even) td{background:color-mix(in srgb,var(--chip) 45%,transparent)}
+.inv td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.inv code{font-family:ui-monospace,Menlo,monospace;font-weight:700;color:var(--ad-ink);white-space:nowrap}
+.p{display:inline-block;font-weight:900;border-radius:7px;padding:1px 10px;font-size:13px;color:#fff;white-space:nowrap}
+.p0{background:#d9480f}.p1{background:#1971c2}.p2{background:#868e96}.pt{background:#7048b6}.px{background:#b3261e}
+.cap-note{color:var(--muted);font-size:13.5px;margin:12px 2px 0}
+@media(max-width:760px){.inv,.inv tbody,.inv tr,.inv td{display:block;width:100%}.inv thead{display:none}.inv tr{padding:12px 14px;border-top:1px solid var(--line)}.inv tr:first-child{border-top:none}.inv td{border:none;padding:3px 0}.inv td::before{content:attr(data-l)"：";color:var(--muted);font-weight:700;font-size:13px}.inv td.num{white-space:normal}}
+footer.page-foot{margin-top:36px;color:var(--muted);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px}
+
+.ad-pair{display:flex;gap:24px;flex-wrap:nowrap;justify-content:center;width:100%;margin:22px auto}
+.ad-pair .ad{margin:0;flex:0 1 480px;width:min(480px,100%);min-width:0;height:auto;aspect-ratio:320/100}
+.ad-stack{display:flex;flex-direction:column;align-items:center;gap:12px;margin:20px auto}
+.ad-stack .ad{margin:0}
+.ad-stack-full{display:flex;flex-direction:column;gap:12px;margin:20px auto}
+.ad-stack-full .ad{margin:0}
+/* 文章頁：依 2026-12-18 實地瀏覽指定文章重做（置中單欄、白底無卡框、無側欄） */
+.art{background:#fff;margin:-18px -22px 0;padding:36px 30px 32px}
+.phone .art{margin:-14px -14px 0;padding:24px 18px 26px}
+.art-col{max-width:800px;margin:0 auto}
+.art .date{color:#8a94a3;font-size:13.5px}
+.art h3.art-title{font-size:34px;line-height:1.35;margin:10px 0 22px;color:#12263f}
+.phone .art h3.art-title{font-size:25px}
+.art-main{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(120deg,#dcebf8,#fdf3e3);display:grid;place-items:center;text-align:center;color:#0b3d66;font-weight:800;font-size:20px;padding:20px}
+.phone .art-main{font-size:16px}
+.art p{color:#26344a;font-size:17px;line-height:1.85;margin:0 0 18px}
+.phone .art p{font-size:16px}
+.art h4.sec{font-size:23px;line-height:1.45;margin:32px 0 12px;color:#12263f}
+.phone .art h4.sec{font-size:20px}
+.art ul,.art ol{color:#26344a;font-size:16.5px;line-height:1.8;margin:0 0 18px;padding-left:24px}
+.art li{margin:6px 0}
+.art .faq-q{font-weight:800;color:#12263f;margin:20px 0 6px}
+.art .faq-a{margin-bottom:4px}
+.other-zone{max-width:1100px;margin:0 auto}
+.other-title{font-size:22px;font-weight:800;color:#12263f;margin:8px 0 0}
+.other3{display:grid;grid-template-columns:repeat(3,1fr);align-items:start;gap:16px;margin-top:16px}
+.phone .other3{grid-template-columns:1fr}
+.other3 .other-card .nthumb{width:100%;height:auto;aspect-ratio:16/9;border-radius:0}
+.other3 .other-card p{font-size:13.5px;line-height:1.65;color:#5b6b85;margin:8px 0 0}
+.other-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.other-tags span{background:#f1f4f8;color:#5b6b85;border-radius:999px;padding:3px 11px;font-size:12px}
+.other-ad-cell{display:block;min-width:0}
+
+.other3 .ad.ad-300x250{margin:0 auto;width:min(300px,100%);height:auto;aspect-ratio:300/250;border-radius:14px}
+.other-after-ad{margin:0}
+.art-foot{background:#0b2f5c;color:#cfe0f2;margin-top:0;padding:24px 22px;font-size:13px}
+.art-foot .copy{border-top:1px solid rgba(255,255,255,.18);color:#9db8d6}
+@media(max-width:760px){.ad-pair{flex-wrap:wrap;gap:12px}.ad-pair .ad{flex:0 1 min(480px,100%)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="kicker">內部討論用 · 廣告版位規劃 · 現站對照版</span>
+<h1>1111 落點分析 — 廣告版位假想頁面</h1>
+<p class="lede">已依 2026-12-17 實地瀏覽現站（exam-match.1111.com.tw，桌機 1920 寬、未登入、未送出表單）的真實版型重畫：淺藍底、約 1300px 版心、白卡大圓角、深藍 pill。廣告只放在現有區塊之間，不假設現站沒有的側欄。本版依兩條原則規劃：<strong>① 只用常用廣告長寬比</strong>——全站只有扁平型 <strong>3.2:1</strong>（320×100 的比例）與矩形 <strong>1.2:1</strong>（300×250 的比例）兩種，廠商交兩張大尺寸素材（960×300、600×500），各版位等比縮放，<strong>不裁切、不變形</strong>；<strong>② 網頁版與手機版配置盡量一樣</strong>——同比例、同數量：首頁手機工具下方兩條改滿版寬、分置「高中升大學入學管道說明」上方與下方，其他活動區與桌機一樣兩條（桌機卡片列下方左右並排，手機一條在 PeiPei 熱聊下方、「其他活動」標題上方、白色底與上方熱聊區相同，另一條在卡片列下方）；文章手機扁平型與導言後矩形也改滿版寬，主圖下只留一條、另一條移到文末標籤前。共 <strong>16 個版位</strong>：首頁桌機／手機各 4 個，文章頁桌機／手機各 4 個。</p>
+
+<div class="source">
+<h2>現站對照說明（與上一版的差異）</h2>
+<ul>
+<li><strong>舊路徑已失效</strong>：放榜週流量路徑 /m/、/fall_point、/m/fall_point、/school、/choose_school 現站全部 404。本頁只規劃首頁 <strong>/</strong>（116 年學測落點分析，本身就是落點輸入頁）、<strong>/gsat</strong>（版型同首頁）與文章 <strong>/blog/…</strong>。沒有獨立的學校查詢／選校頁，也沒有 /m/ 手機站。</li>
+<li><strong>首頁即落點輸入頁</strong>：公告跑馬燈 → 主功能大白卡（考試／管道 tab、7 欄成績下拉、APCS＋興趣、身分 radio、「立即分析」）→ 入學管道說明 → 升學 News（含 PeiPei 熱聊）→ 其他活動 → footer。</li>
+<li><strong>原則一：只用兩種常用長寬比</strong>：<strong>扁平型 3.2:1</strong>（320×100 的比例）用在流程型位置——首頁工具下方雙框、其他活動區（桌機卡片列下方雙框／手機 PeiPei 熱聊下方與卡片列下各一條）、首頁手機入學管道說明上／下、文章主圖下雙框（手機第二條移至文末），共 12 個；<strong>矩形 1.2:1</strong>（300×250 的比例）用在文章導言後與其他文章區，共 4 個。廠商只交兩張素材，交大尺寸顧清晰度：扁平型 <strong>960×300</strong>（桌機雙框顯示 480×150 的 2 倍）、矩形 <strong>600×500</strong>（顯示 300×250 的 2 倍），各版位等比縮放，<strong>不裁切、不拉伸變形</strong>，也不必預留安全邊距。</li>
+<li><strong>原則二：網頁版與手機版配置盡量一樣</strong>：同比例、同數量，位置依螢幕寬度分散。首頁桌機／手機各 4 個——桌機工具下方雙框＋其他活動下方雙框，皆左右並排、每框 480×150；手機滿版寬扁平型一條在入學管道說明上方、一條在下方，一條在 PeiPei 熱聊下方、「其他活動」標題上方（白色底，與上方熱聊區相同），另一條在其他活動卡片列下方，四條皆約 354×111、與上方版面同寬；文章頁桌機／手機各 4 個——桌機主圖下雙框，手機扁平型滿版寬（與主圖／內文同寬，約 354×111）、主圖下只留一條、另一條移到文末結論後、標籤前，加上導言後矩形（手機滿版寬約 354×295、與內文同寬）與其他文章區矩形，每個廣告之間都隔著內容。手機螢幕寬度依機型不同（常見 CSS 寬 360／390／430）也不影響比例：滿版寬版位（含手機導言後矩形）寬度 100%、其餘矩形版位 min(300px, 100%)、高度由比例自動算（aspect-ratio），等比縮放、永遠不變形；桌機視窗變窄時雙框同理等比縮小。</li>
+<li><strong>手機版為 RWD 單欄假設重畫，標示「手機 RWD 待實測」</strong>；落點結果頁未送出表單、<strong>未實測</strong>，只在版位清單列暫定 in-feed 建議。</li>
+<li>現站目前無第三方廣告；右下有回到頂部浮動按鈕，手機版位需避開該位置。</li>
+</ul>
+<div class="row"><span style="color:var(--muted);font-size:14px">流量依據：115 學測放榜後一週（2026/02/25–03/03）前 15 名合計 200,318；路徑為舊版，曝光上限以對應現站頁型估算。</span>
+<span class="legend"><span class="swatch" aria-hidden="true"></span>橘色虛線斜紋 ＝ 廣告區塊</span></div>
+</div>
+
+<section class="specs" aria-label="兩種廣告長寬比規格">
+<div class="spec"><div class="spec-diagram spec-a" aria-hidden="true">3.2 : 1</div><div>
+<h2>扁平型 · 比例 3.2:1（320×100）</h2>
+<p>流程型位置，不打斷操作與閱讀節奏：首頁工具下方雙框、其他活動區（桌機卡片列下方雙框／手機 PeiPei 熱聊下方與卡片列下各一條）、文章頁主圖下雙框（手機第二條移文末）。顯示尺寸：桌機雙框每框 <strong>480×150</strong>；手機六條皆<strong>滿版寬</strong>（首頁入學管道說明上／下各一條＋PeiPei 熱聊下方一條與其他活動卡片列下方一條，文章主圖下與文末各一條，皆與版面／主圖／內文同寬，約 354×111，依機型等比）。廠商素材交 <strong>960×300</strong>，各版位等比縮放、不裁切。</p>
+<span class="count">共 12 個版位（首頁 8＋文章 4）</span></div></div>
+<div class="spec"><div class="spec-diagram spec-b" aria-hidden="true">1.2 : 1</div><div>
+<h2>矩形 · 比例 1.2:1（300×250）</h2>
+<p>文章內文停留久、適合大版面的位置與其他文章區：導言後（文章中間唯一版位）＋其他文章區，桌機與手機<strong>同位置</strong>：桌機兩處皆 300×250 置中；手機導言後<strong>滿版寬約 354×295</strong>（與內文同寬，1.2:1），其他文章區維持 300×250 置中。其他文章區不再跟文章卡同寬同高，改回標準矩形放在其他文章區塊內（桌機卡片列第三欄、手機卡片列後），融入版面設計、保留廣告標示。廠商素材交 <strong>600×500</strong>，等比縮放、不裁切。</p>
+<span class="count">共 4 個版位（導言後 2＋其他文章區 2）</span></div></div>
+</section>
+
+<section class="cards" aria-label="流量摘要">
+<div class="card"><div class="num">200,318</div><div class="lab">放榜週前 15 名瀏覽量</div><div class="sub">2026/02/25–03/03，路徑為舊版</div></div>
+<div class="card"><div class="num">129,376</div><div class="lab">首頁 /（落點輸入頁）</div><div class="sub">現站仍為首頁，全站最大流量</div></div>
+<div class="card"><div class="num">28,981</div><div class="lab">舊落點頁流量（參考）</div><div class="sub">/fall_point＋/m/fall_point 已 404，併入首頁／落點頁型估算</div></div>
+<div class="card"><div class="num">1:27–2:24</div><div class="lab">文章頁停留時間約</div><div class="sub">適合內文矩形 300×250（1.2:1）</div></div>
+<div class="card alert"><div class="num">3 篇文章 500</div><div class="lab">放榜週高流量文章目前錯誤</div><div class="sub">修復前不列入曝光承諾，先修再賣</div></div>
+</section>
+
+<div class="tabs" role="tablist" aria-label="頁面類型">
+<button class="tab" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true">首頁＝落點輸入頁</button>
+<button class="tab" role="tab" id="tab-article" aria-controls="panel-article" aria-selected="false">文章頁</button>
+<button class="tab" role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false">版位清單</button>
+</div>
+
+<!-- ================= 首頁＝落點輸入頁 ================= -->
+<section class="panel" id="panel-home" role="tabpanel" aria-labelledby="tab-home">
+<div class="panel-head"><h2>首頁＝落點輸入頁（/，/gsat 版型相同）</h2>
+<p>放榜週 <span class="pv">129,376</span> 次瀏覽。首屏就是成績輸入表單，廣告<strong>不進主卡、不放公告跑馬燈上方</strong>。桌機／手機各 4 個，比例與數量相同：<strong>工具（主卡）下方</strong>桌機左右並排雙框、每框 480×150（3.2:1）置中於入學管道說明上方；手機兩條改<strong>滿版寬</strong>（與上方主卡同寬，約 354×111，3.2:1），一條在入學管道說明上方、一條在下方。<strong>其他活動區</strong>桌機在卡片列下方與工具下方相同雙框（480×150 左右並排）；手機一條在 PeiPei 熱聊下方、「其他活動」標題上方（白色底，與上方熱聊區相同），另一條在卡片列下方，皆滿版寬約 354×111、與上方版面同寬，兩條中間隔著其他活動標題與活動卡片列。桌機雙框不填滿版心切齊主卡，換取比例正確、素材不裁切；手機寬度依機型不同時，滿版寬版位跟著版面寬、高度依 3.2:1 等比，不變形。</p></div>
+<div class="devices">
+<div class="device-col">
+<div class="device-label"><span class="t">桌機版</span><span class="s">/ · 版心約 1300px 縮放示意 · 129,376 次瀏覽</span></div>
+<div class="frame">
+<div class="frame-bar"><i></i><i></i><i></i><span class="url">exam-match.1111.com.tw/</span></div>
+<div class="site-head"><span class="logo"><span class="r">1111人力銀行</span> <span class="b">落點分析</span></span>
+<nav><span>會員專屬（需登入）</span><span>升學新聞</span><span>精華影音</span><span>升學秘笈</span><span>重要日程</span><span>落點系統</span><span>升學資源</span><span>常見問題</span></nav>
+<span class="login">登入</span><span class="reg">註冊</span></div>
+<div class="site-body">
+<div class="marquee"><span>116申請入學簡章公布！點擊查看重點～</span><span><b>📣</b> 國內高職升科大入學管道介紹</span><span><b>📣</b> 使用者滿意度問卷調查☆</span><span><b>📣</b>1111熱門系所戰情室</span></div>
+<div class="wcard">
+<div class="notice">ⓘ 免費使用116學測落點分析、校系列表與歷年數據比較</div>
+<h3>116年學測落點分析</h3>
+<div class="pills"><span class="pill on">學測</span><span class="pill">統測</span><span class="pill">分科測驗</span></div>
+<div class="hr"></div>
+<div class="pills"><span class="pill on">個人申請</span><span class="pill">科技校院</span><span class="pill">繁星推薦 ↗</span></div>
+<div class="hr"></div>
+<div class="f-label">學測各科成績</div>
+<div class="score-grid">
+<div class="field"><label>國文</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>英文</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>數學 A</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>數學 B</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>社會</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>自然</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>英聽</label><div class="select">未報考 <span>⌄</span></div></div>
+</div>
+<div class="hr"></div>
+<div class="f-label">APCS（0~5級分）ⓘ</div>
+<div class="apcs">
+<div class="field"><label>觀念</label><div class="select"><span></span><span>⌄</span></div></div>
+<div class="field"><label>實作</label><div class="select"><span></span><span>⌄</span></div></div>
+<div class="field wide"><label>選擇興趣類型（非必填）ⓘ <span style="color:#005b9f">前往測驗</span></label>
+<div class="interest"><div class="select">例如 I-研究型 <span>⌄</span></div><div class="select">例如 A-藝術型 <span>⌄</span></div><div class="select">例如 R-實作型 <span>⌄</span></div></div></div>
+</div>
+<div class="radios"><span>學生</span><span>家長</span><span>老師</span></div>
+<span class="big-cta">立即分析</span>
+</div>
+
+<div class="ad-pair" role="group" aria-label="主卡立即分析下方左右兩個廣告版位">
+<div class="ad ad-320x100" role="img" aria-label="廣告版位 HOME_D_01A，480 乘 150，比例 3.2 比 1，主卡立即分析下方左側">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">480 × 150</span><span class="ad-code">HOME_D_01A</span>
+<span class="ad-note">主卡下左 · P0 · 扁平型 3.2:1（手機分置說明上／下）</span></div>
+<div class="ad ad-320x100" role="img" aria-label="廣告版位 HOME_D_01B，480 乘 150，比例 3.2 比 1，主卡立即分析下方右側">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">480 × 150</span><span class="ad-code">HOME_D_01B</span>
+<span class="ad-note">主卡下右 · P0 · 扁平型 3.2:1（手機分置說明上／下）</span></div>
+</div>
+
+<div class="sec-t">高中升大學入學管道說明<small>如何成為大學生</small></div>
+<div class="pills"><span class="pill blue on">個人申請</span><span class="pill">四技申請</span><span class="pill">分科測驗</span><span class="pill">繁星推薦</span><span class="pill">特殊選才</span></div>
+<div class="path-cols">
+<div>
+<b>介紹說明：</b><p>申請入學（每年1月–6月）是透過學測成績、學習歷程檔案、面試等多元方式進行評選的入學途徑。</p>
+<b>適合對象：</b><p>適合希望展現多元能力，並透過學測成績、學習歷程檔案、面試等多元方式進行評選的學生。</p>
+<b>申請方式：</b><p>1. 準備資料：整理學習歷程檔案，準備自傳、讀書計畫等。<br>2. 參加學測：取得學測成績。<br>3. 申請校系：選擇欲申請的一般大學校系，繳交相關資料。<br>4. 參加甄試：可能包含面試、筆試或術科測驗。<br>5. 錄取公告：等待錄取結果。</p>
+<b>注意事項：</b><p>1. 檢定項目自由選考：英聽成績、術科/APCS成績，依校系規定自由選考。<br>2. 申請校系數量：每位考生可申請多6個校系，注意各校系的申請截止日期。</p>
+</div>
+<div class="flow"><h4>點我看重要時程</h4>
+<div class="box">大學多元入學</div>
+<div class="row4"><div class="box">分科測驗</div><div class="box">申請</div><div class="box">繁星推薦</div><div class="box">特殊選才</div></div>
+<div class="end">成為大學生</div></div>
+</div>
+
+<div class="news-band desktop-news">
+<div class="news-head"><div class="sec-t">升學News</div>
+<div class="news-tabs"><b>升學新聞</b><span>升學秘笈</span><span>精華影音</span></div></div>
+<div class="dn-cols">
+<div class="dn-hero">
+<div class="dn-hero-title">116申請入學簡章<br><span>今日公布</span></div>
+<div class="dn-hero-overlay">
+<div class="dn-hero-meta"><span class="chip">考試資訊</span><span>2026/11/03</span></div>
+<p>116申請入學簡章今日公布！招生5萬606人、電子舞弊影響大</p>
+</div>
+</div>
+<div class="dn-list">
+<div class="dn-item"><div><b>116學測日期公布！2027年1月22日至24日登場，各科考試時間表一次看</b><span>2026/10/27</span></div><div class="dn-thumb"></div></div>
+<div class="dn-item"><div><b>繁星上了，個人申請就沒了！填繁星前先想清楚這 3 件事</b><span>2026/12/16</span></div><div class="dn-thumb"></div></div>
+<div class="dn-item"><div><b>學測數 A、數 B 校系採計攻略：先看懂校系分則</b><span>2026/12/14</span></div><div class="dn-thumb"></div></div>
+<div class="dn-more">查看全部 →</div>
+</div>
+</div>
+<div class="dn-hot">
+<div class="dn-hot-head"><h4><span class="pei">P<i>e</i>iP<i>e</i>i</span> 熱聊</h4><span class="more">看更多討論 →</span></div>
+<div class="dn-hot-grid">
+<div class="dn-hot-col"><span class="dn-tag">▦ 學系選課</span><b>大學選課怎麼選！？新手必看排課攻略，教你避開地雷、搶到神課！</b><div class="dn-hot-meta"><span>#駐點學長姐#選課</span><span class="counts">💬 0&nbsp;&nbsp;👍 0</span></div></div>
+<div class="dn-hot-col"><span class="dn-tag">▥ 落點討論</span><b>為什麼北部人都往世新、東吳擠？中南部學生選志願大不同！</b><div class="dn-hot-meta"><span>#志願序#志願選填</span><span class="counts">💬 3&nbsp;&nbsp;👍 2</span></div></div>
+<div class="dn-hot-col"><span class="dn-tag">▦ 打工實習｜家教</span><b>打工佔滿假日，還能有大學生活嗎？</b><div class="dn-hot-meta"><span>#大一新生#打工生活</span><span class="counts">💬 7&nbsp;&nbsp;👍 0</span></div></div>
+<div class="dn-hot-col"><span class="dn-tag">▥ 落點討論</span><b>分科落點分析準嗎？交叉查榜、1111、104 實測比較</b><div class="dn-hot-meta"><span>#落點分析#志願選填</span><span class="counts">💬 1&nbsp;&nbsp;👍 0</span></div></div>
+</div>
+</div>
+</div>
+
+<div class="sec-t">其他活動</div>
+<div class="act-grid">
+<div class="act a1">AI 升學模擬面試<small>最懂你的升學面試教練</small></div>
+<div class="act a2">職務大辭典<small>提供薪資行情、職涯類型、職務能力…是您職涯發展路途上的百科全書！</small></div>
+<div class="act a3">九大職能星<small>測出你的成就動機、工作能力及團隊精神，找出最合適的職務！</small></div>
+<div class="act a4">Holland學涯暨職涯興趣測驗<small>施測數超過 200 萬人次，探索學涯及職涯！</small></div>
+</div>
+
+<div class="ad-pair" role="group" aria-label="其他活動下方左右兩個廣告版位（與工具下方雙框相同配置）">
+<div class="ad ad-320x100" role="img" aria-label="廣告版位 HOME_D_03A，480 乘 150，比例 3.2 比 1，其他活動下方左側、footer 前">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">480 × 150</span><span class="ad-code">HOME_D_03A</span>
+<span class="ad-note">其他活動下左／footer 前 · P2 · 扁平型 3.2:1 · 與活動宣傳卡區隔</span></div>
+<div class="ad ad-320x100" role="img" aria-label="廣告版位 HOME_D_03B，480 乘 150，比例 3.2 比 1，其他活動下方右側、footer 前">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">480 × 150</span><span class="ad-code">HOME_D_03B</span>
+<span class="ad-note">其他活動下右／footer 前 · P2 · 扁平型 3.2:1 · 與活動宣傳卡區隔</span></div>
+</div>
+</div>
+<div class="site-foot"><div class="foot-cols">
+<div><b>落點系統</b><span>學測落點</span><span>統測落點</span><span>分科落點</span></div>
+<div><b>升學資源</b><span>升學新聞</span><span>升學秘笈</span><span>精華影音</span></div>
+<div><b>重要日程</b><span>繁星推薦</span><span>個人申請</span><span>分科測驗</span></div>
+<div><b>常見問題</b><span>使用說明</span><span>聯絡我們</span></div>
+</div><div class="copy">1111人力銀行 落點分析（假想版型，依現站結構重畫）· 版權字佔位</div></div>
+<div class="to-top" aria-hidden="true">∧</div>
+</div>
+</div>
+
+<div class="device-col phone-col">
+<div class="device-label"><span class="t">手機版（RWD 假設）</span><span class="s">約 390px 單欄 · 手機 RWD 待實測</span></div>
+<div class="frame phone">
+<div class="frame-bar"><i></i><i></i><i></i><span class="url">exam-match.1111.com.tw/（RWD）</span></div>
+<div class="site-head"><span class="logo"><span class="r">1111人力銀行</span> <span class="b">落點分析</span></span><span class="login">登入</span></div>
+<div class="site-body">
+<div class="marquee"><span>116申請入學簡章公布！點擊查看重點～</span><span><b>📣</b> 使用者滿意度問卷調查☆</span></div>
+<div class="wcard">
+<div class="notice">ⓘ 免費使用116學測落點分析、校系列表與歷年數據比較</div>
+<h3>116年學測落點分析</h3>
+<div class="pills"><span class="pill on">學測</span><span class="pill">統測</span><span class="pill">分科測驗</span></div>
+<div class="hr"></div>
+<div class="pills"><span class="pill on">個人申請</span><span class="pill">科技校院</span><span class="pill">繁星推薦 ↗</span></div>
+<div class="hr"></div>
+<div class="f-label">學測各科成績</div>
+<div class="score-grid">
+<div class="field"><label>國文</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>英文</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>數學 A</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>數學 B</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>社會</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>自然</label><div class="select">未報考 <span>⌄</span></div></div>
+<div class="field"><label>英聽</label><div class="select">未報考 <span>⌄</span></div></div>
+</div>
+<div class="hr"></div>
+<div class="f-label">APCS（0~5級分）ⓘ</div>
+<div class="apcs">
+<div class="field"><label>觀念</label><div class="select"><span></span><span>⌄</span></div></div>
+<div class="field"><label>實作</label><div class="select"><span></span><span>⌄</span></div></div>
+<div class="field wide"><label>選擇興趣類型（非必填）</label>
+<div class="interest"><div class="select">例如 I-研究型 <span>⌄</span></div></div></div>
+</div>
+<div class="radios"><span>學生</span><span>家長</span><span>老師</span></div>
+<span class="big-cta">立即分析</span>
+</div>
+
+<div class="ad ad-320x100 ad-full" role="img" aria-label="廣告版位 HOME_M_01A，滿版寬約 354 乘 111，比例 3.2 比 1，與上方主卡同寬，主卡下方、高中升大學入學管道說明上方">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">滿版寬 約 354 × 111</span><span class="ad-code">HOME_M_01A</span>
+<span class="ad-note">入學管道說明上方 · P0 · 扁平型 3.2:1 · 與上方版面同寬</span></div>
+
+<div class="sec-t">高中升大學入學管道說明</div>
+<div class="pills"><span class="pill blue on">個人申請</span><span class="pill">四技申請</span><span class="pill">分科測驗</span><span class="pill">繁星推薦</span><span class="pill">特殊選才</span></div>
+<div class="path-cols"><div>
+<b>介紹說明：</b><p>申請入學（每年1月–6月）是透過學測成績、學習歷程檔案、面試等多元方式進行評選的入學途徑。</p>
+<b>適合對象：</b><p>適合希望展現多元能力，並透過多元方式進行評選的學生。</p>
+</div></div>
+
+<div class="ad ad-320x100 ad-full" role="img" aria-label="廣告版位 HOME_M_01B，滿版寬約 354 乘 111，比例 3.2 比 1，與上方版面同寬，高中升大學入學管道說明下方">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">滿版寬 約 354 × 111</span><span class="ad-code">HOME_M_01B</span>
+<span class="ad-note">入學管道說明下方 · P0 · 扁平型 3.2:1 · 與上方版面同寬</span></div>
+
+<div class="news-band">
+<div class="news-head"><div class="sec-t">升學News</div><div class="news-tabs"><b>升學新聞</b><span>升學秘笈</span><span>精華影音</span></div></div>
+<div class="hero-img" style="margin-top:14px"><b>116申請入學簡章<br>今日公布</b></div>
+<div class="news-item"><div><b>116學測日期公布！2027年1月22日至24日登場</b><span>2026/10/27</span></div><div class="nthumb"></div></div>
+
+<aside class="hot"><h4><span class="r">PeiPei</span> 熱聊</h4>
+<div class="hot-item"><span class="tag">學系選課</span><b>大學選課怎麼選！？新手必看排課攻略</b><span>💬 0 · 👍 0</span></div>
+<div class="hot-item"><span class="tag">落點討論</span><b>分科落點分析準嗎？交叉查榜、1111、104 實測比較</b><span>💬 1 · 👍 0</span></div>
+</aside>
+
+<div class="ad ad-320x100 ad-full" role="img" aria-label="廣告版位 HOME_M_03A，滿版寬約 354 乘 111，比例 3.2 比 1，與上方版面同寬，PeiPei 熱聊下方、其他活動標題上方，白色底與上方熱聊區相同">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">滿版寬 約 354 × 111</span><span class="ad-code">HOME_M_03A</span>
+<span class="ad-note">PeiPei 熱聊下方 · P2 · 扁平型 3.2:1 · 與上方版面同寬 · 白色底</span></div>
+</div>
+
+<div class="sec-t">其他活動</div>
+
+<div class="act-grid" role="region" aria-label="其他活動，可左右滑動" tabindex="0">
+<div class="act a1">AI 升學模擬面試<small>最懂你的升學面試教練</small></div>
+<div class="act a2">職務大辭典<small>提供薪資行情、職涯類型、職務能力…是您職涯發展路途上的百科全書！</small></div>
+<div class="act a3">九大職能星<small>測出你的成就動機、工作能力及團隊精神，找出最合適的職務！</small></div>
+<div class="act a4">Holland學涯暨職涯興趣測驗<small>施測數超過 200 萬人次，探索學涯及職涯！</small></div>
+</div>
+
+<div class="ad ad-320x100 ad-full" role="img" aria-label="廣告版位 HOME_M_03B，滿版寬約 354 乘 111，比例 3.2 比 1，與上方版面同寬，其他活動卡片列下方、footer 前">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">滿版寬 約 354 × 111</span><span class="ad-code">HOME_M_03B</span>
+<span class="ad-note">其他活動卡片列下方／footer 前 · P2 · 扁平型 3.2:1 · 與活動宣傳卡區隔</span></div>
+</div>
+<div class="site-foot"><div class="copy">1111人力銀行 落點分析（RWD 假設版型）</div></div>
+<div class="to-top" aria-hidden="true">∧</div>
+</div>
+</div>
+</div>
+<div class="notes">
+<div class="note"><h3>為什麼這樣放</h3><ul>
+<li><strong>HOME_D_01A／01B／HOME_M_01A／01B（P0）</strong>：主卡下方是全站流量最大的區塊間位置。桌機左右並排雙框、每框 480×150（3.2:1）置中於入學管道說明上方；手機不疊兩條，改滿版寬（與主卡同寬，約 354×111）分置入學管道說明上方與下方，中間隔著說明內容。不推擠首屏表單、不擋「立即分析」；桌機雙框不填滿版心（左右留白），換取比例正確、素材等比縮放不裁切。</li>
+<li><strong>PeiPei 熱聊下方（手機 HOME_M_03A）</strong>：手機在熱聊列表結束後、其他活動標題前放一條滿版寬扁平型，<strong>白色底與上方熱聊區相同</strong>（不落在淺藍底上），桌機熱聊下方不放廣告；新聞列表與熱聊之間不插廣告。</li>
+<li><strong>HOME_D_03A／03B／HOME_M_03A／03B（P2）</strong>：其他活動區，桌機在卡片列下方與工具下方相同雙框（480×150 左右並排）；手機拆開兩條、滿版寬約 354×111——M_03A 在 PeiPei 熱聊下方、「其他活動」標題上方（白色底，與上方熱聊區相同），M_03B 在卡片列下方／footer 前，兩條中間隔著其他活動標題與活動卡片列，數量與桌機一致。須與站內活動宣傳卡明顯區隔並標示「廣告」。</li>
+</ul></div>
+<div class="note red"><h3>紅線</h3><ul>
+<li><strong>不放公告跑馬燈上方、不進主卡</strong>：成績下拉、身分 radio、「立即分析」周邊不放廣告。</li>
+<li>手機不做全屏插頁、不做底部常駐版位（右下已有回到頂部浮動按鈕）。</li>
+<li>廣告容器以 aspect-ratio 預留高度，避免載入造成版面跳動（CLS）。</li>
+</ul></div>
+</div>
+</section>
+
+<!-- ================= 文章頁 ================= -->
+<section class="panel" id="panel-article" role="tabpanel" aria-labelledby="tab-article" hidden>
+<div class="panel-head"><h2>文章頁（/blog/…）</h2>
+<p>依 2026-12-18 實地瀏覽指定文章「<span class="pv">繁星上了，個人申請就沒了！填繁星前先想清楚這 3 件事</span>」（2026/12/16）重畫：sticky 白 header → 置中單欄約 1024px、白底無卡框、無側欄，日期 → H1 → 16:9 主圖 → 導言 → H2 一／二／三 → 常見問題 → 結論 → 標籤 pill → 其他文章（2 張卡）→ 深藍 footer。桌機與手機各 4 個、數量與比例一致，手機位置分散不疊廣告：<strong>主圖下</strong>桌機左右並排雙框、每框 480×150（3.2:1，480×2＋間距 24＝984，接近填滿 1024 文章欄），手機只留一條<strong>滿版寬</strong>（與主圖／內文同寬，約 354×111，3.2:1）、第二條同樣滿版寬移到<strong>文末結論後、標籤前</strong>；加上<strong>導言後矩形</strong>（1.2:1，桌機 300×250、手機滿版寬約 354×295 與內文同寬）與<strong>其他文章區矩形</strong> 300×250（桌機卡片列第三欄、手機卡片列後）。手機順序為主圖下扁平 → 導言後矩形 → 文末扁平 → 其他文章矩形，每個廣告之間都隔著內容，不會一進文章就被兩條廣告堵住；標籤後不放廣告。全部等比縮放、不裁切、不變形；停留約 <span class="pv">1:27–2:24</span>。</p></div>
+<div class="devices">
+<div class="device-col">
+<div class="device-label"><span class="t">桌機版</span><span class="s">/blog/6f139180-… · 約 1024px 單欄縮放示意</span></div>
+<div class="frame">
+<div class="frame-bar"><i></i><i></i><i></i><span class="url">exam-match.1111.com.tw/blog/6f139180-e49b-4c24-bb5b-5234d836c89f</span></div>
+<div class="site-head"><span class="logo"><span class="r">1111人力銀行</span> <span class="b">落點分析</span></span>
+<nav><span>會員專屬（需登入）</span><span>升學新聞</span><span>精華影音</span><span>升學秘笈</span><span>重要日程</span><span>落點系統</span><span>升學資源</span><span>常見問題</span></nav>
+<span class="login">登入</span><span class="reg">註冊</span></div>
+<div class="site-body"><div class="art"><div class="art-col">
+<div class="date">2026/12/16</div>
+<h3 class="art-title">繁星上了，個人申請就沒了！填繁星前先想清楚這 3 件事</h3>
+<div class="art-main">文章主圖（16:9，滿欄圓角）</div>
+
+<div class="ad-pair" role="group" aria-label="文章主圖下方左右兩個廣告版位">
+<div class="ad ad-320x100" role="img" aria-label="廣告版位 ARTICLE_D_01A，480 乘 150，比例 3.2 比 1，主圖下方左側">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">480 × 150</span><span class="ad-code">ARTICLE_D_01A</span>
+<span class="ad-note">主圖下左 · P0 · 扁平型 3.2:1（手機第二條移文末）</span></div>
+<div class="ad ad-320x100" role="img" aria-label="廣告版位 ARTICLE_D_01B，480 乘 150，比例 3.2 比 1，主圖下方右側">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">480 × 150</span><span class="ad-code">ARTICLE_D_01B</span>
+<span class="ad-note">主圖下右 · P0 · 扁平型 3.2:1（手機第二條移文末）</span></div>
+</div>
+
+<p>「繁星先填一個保底，錄取了再決定要不要去，個人申請照樣報夢幻校系。」如果你是這樣想的，先停一下——這條路行不通。</p>
+<p>依甄選會 116 學年度繁星推薦招生規定，第 1～7 類學群錄取生無論是否聲明放棄入學資格，一律不得報名當學年度的個人申請。繁星一放榜上榜，個人申請資格就同時消失，放棄繁星也拿不回來。</p>
+<p>繁星不是「先卡位、再反悔」的管道，它是一次性的選擇。填之前，先想清楚下面 3 件事。</p>
+
+<div class="ad ad-300x250" role="img" aria-label="廣告版位 ARTICLE_D_02，300 乘 250，導言結束、第一節標題之前，置中，置中">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">300 × 250</span><span class="ad-code">ARTICLE_D_02</span>
+<span class="ad-note">導言結束、H2「一、」之前 · P0 · 矩形 1.2:1 · 文章中間唯一版位</span></div>
+
+<h4 class="sec">一、規則先看懂：繁星和個人申請只能選一邊</h4>
+<p>116 學年度的關鍵時程是這樣排的：</p>
+<ul>
+<li><b>116 年 3 月 11～12 日</b>：繁星推薦由高中辦理報名、繳費（校內推薦作業通常更早）。</li>
+<li><b>116 年 3 月 18 日上午 9 時</b>：第 1～7 類學群公告錄取名單；第 8 類學群公告第一階段篩選結果。</li>
+<li><b>116 年 3 月 18～22 日</b>：第 1～7 類學群錄取生網路聲明放棄入學資格。</li>
+<li><b>116 年 3 月 23～24 日</b>：個人申請報名。</li>
+</ul>
+<p>注意順序：繁星 3 月 18 日放榜，個人申請 3 月 23 日才報名。繁星沒錄取的同學照常報個人申請；但繁星錄取的同學，在個人申請報名開始前就已經被排除在外了。放棄繁星的意義只在保留後面的分發入學資格，無論放不放棄，個人申請都回不來。</p>
+<p>第 8 類學群（醫學系、牙醫學系）規則不同：3 月 18 日公布的只是第一階段篩選結果，通過者不能在個人申請再報同一所大學的醫學系或牙醫學系，醫牙考生要另外看簡章規定。</p>
+
+<h4 class="sec">二、什麼情況值得填繁星？先問自己一句話</h4>
+<p>繁星的優勢很明確：看在校成績排名、不用準備備審資料和面試、3 月就確定有學校讀。對校排好、學測成績相對沒那麼突出，或不想拚二階甄試的同學，繁星是很好的機會。但填之前，請先誠實回答一句話：</p>
+<p><b>「如果這個校系錄取了，我願意直接去讀，不再想個人申請的任何校系嗎？」</b></p>
+<ul>
+<li>答案是肯定的 → 繁星放心填，這正是繁星的設計目的。</li>
+<li>答案是「還好，先保底再說」 → 這正是每年都有人後悔的填法，最後只剩分科測驗一條路。</li>
+<li>答案是「夢幻校系在個人申請才有機會」 → 把繁星志願留給真正想讀的校系，或乾脆不填。</li>
+</ul>
+<p>家長也要特別注意：不要因為「繁星名額不用白不用」就勸孩子先填再說，這筆交換要由考生自己想清楚。</p>
+
+
+<h4 class="sec">三、填之前，先把兩邊都考慮一遍</h4>
+<p>做決定不能只憑感覺。學測成績 2 月 25 日公布後、繁星報名前，建議把兩條管道都攤開來比：</p>
+<ol>
+<li><b>繁星</b>：在校成績全校排名百分比是多少？想填的校系去年錄取到第幾輪、比序門檻落在哪？</li>
+<li><b>個人申請</b>：用學測成績查落點，夢幻、落點、保底各有哪些校系？一階篩選過得了嗎？</li>
+<li><b>兩邊比較</b>：繁星能上的校系和個人申請有機會的校系，差距有多大？</li>
+</ol>
+<p>用 1111 落點分析輸入學測成績，可以先看個人申請的落點校系分布，再回頭對照繁星想填的校系，兩邊的機會一次看清楚。</p>
+
+<h4 class="sec">常見問題</h4>
+<p class="faq-q">Q：繁星錄取後放棄，可以報個人申請嗎？</p>
+<p class="faq-a">不行。第 1～7 類學群錄取生無論放棄與否，都不能報名當學年度個人申請，放棄只能保留分發入學資格。</p>
+<p class="faq-q">Q：繁星沒錄取，會影響個人申請嗎？</p>
+<p class="faq-a">不會。繁星未錄取的同學照常參加個人申請，3 月 23～24 日報名。</p>
+<p class="faq-q">Q：繁星和個人申請可以同時準備嗎？</p>
+<p class="faq-a">可以同時準備，但繁星一旦錄取，個人申請就自動出局，準備好的備審資料也用不上了。</p>
+<p class="faq-q">Q：第 8 類學群（醫牙）也一樣嗎？</p>
+<p class="faq-a">規則不同，通過一階篩選與錄取後的限制請見甄選會簡章。</p>
+
+<p style="margin-top:26px">繁星是提早下車的機會，個人申請是繼續往前拚的機會，兩者沒有對錯，只有適不適合。唯一的紅線是：<b>不要把繁星當保底卡位，因為錄取的那一刻，另一條路就關閉了。</b></p>
+<p>學測成績公布後，先<span class="inline-cta">到 1111 落點分析查你的個人申請落點</span>，再決定繁星怎麼填，讓每一個志願都是你真的想讀的校系。</p>
+<div class="tag-row"><span>#學測</span><span>#繁星推薦</span><span>#高中</span><span>#升學規劃</span></div>
+
+</div>
+
+<div class="other-zone">
+<div class="other-title">其他文章</div>
+<div class="other3">
+<div class="other-card"><div class="nthumb"></div><div><span>2026/12/14</span><b>學測數 A、數 B 校系採計攻略：先看…</b><p>116 學年繁星推薦與申請入學，近半數系組不採計數學；有採計的，也分成檢定、篩選、加權與比序四種用法。…</p><div class="other-tags"><span>#高中</span><span>#學測</span></div></div></div>
+<div class="other-card"><div class="nthumb"></div><div><span>2026/12/07</span><b>英聽二試 12/12 登場！考前一週注意事項</b><p>英聽共舉辦兩次、成績擇優使用，這一週該做什麼、不該做什麼一次整理。</p><div class="other-tags"><span>#高中</span><span>#英聽</span></div></div></div>
+<div class="other-ad-cell"><div class="ad ad-300x250" role="img" aria-label="廣告版位 ARTICLE_D_05，300 乘 250，比例 1.2 比 1，其他文章卡片列第三欄">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">300 × 250</span><span class="ad-code">ARTICLE_D_05</span>
+<span class="ad-note">其他文章區 · P1 · 矩形 1.2:1 · 融入版面設計、保留廣告標示</span></div></div>
+</div>
+</div>
+</div></div>
+<div class="art-foot"><div class="copy">1111人力銀行 落點分析（假想版型，依指定文章真實結構重畫）· 深藍 footer</div></div>
+<div class="to-top" aria-hidden="true">∧</div>
+</div>
+</div>
+
+<div class="device-col phone-col">
+<div class="device-label"><span class="t">手機版（RWD 假設）</span><span class="s">約 390px 單欄 · 手機 RWD 待實測</span></div>
+<div class="frame phone">
+<div class="frame-bar"><i></i><i></i><i></i><span class="url">exam-match.1111.com.tw/blog/6f139180-…（RWD）</span></div>
+<div class="site-head"><span class="logo"><span class="r">1111人力銀行</span> <span class="b">落點分析</span></span><span class="login">登入</span></div>
+<div class="site-body"><div class="art"><div class="art-col">
+<div class="date">2026/12/16</div>
+<h3 class="art-title">繁星上了，個人申請就沒了！填繁星前先想清楚這 3 件事</h3>
+<div class="art-main">文章主圖（16:9）</div>
+
+<div class="ad ad-320x100 ad-full" role="img" aria-label="廣告版位 ARTICLE_M_01A，滿版寬約 354 乘 111，比例 3.2 比 1，與主圖同寬，主圖下方、導言之前，手機主圖下只留一條">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">滿版寬 約 354 × 111</span><span class="ad-code">ARTICLE_M_01A</span>
+<span class="ad-note">主圖下 · P0 · 扁平型 3.2:1 · 與主圖同寬 · 手機只留一條，第二條移文末</span></div>
+
+<p>「繁星先填一個保底，錄取了再決定要不要去，個人申請照樣報夢幻校系。」如果你是這樣想的，先停一下——這條路行不通。</p>
+<p>第 1～7 類學群錄取生無論是否放棄，一律不得報名當學年度個人申請。繁星不是先卡位再反悔，它是一次性的選擇，填之前先想清楚下面 3 件事。</p>
+
+<div class="ad ad-300x250 ad-full" role="img" aria-label="廣告版位 ARTICLE_M_02，滿版寬約 354 乘 295，比例 1.2 比 1，與內文同寬，導言結束、第一節標題之前">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">滿版寬 約 354 × 295</span><span class="ad-code">ARTICLE_M_02</span>
+<span class="ad-note">導言後／H2「一、」之前 · P0 · 矩形 1.2:1 · 與內文同寬 · 文章中間唯一版位</span></div>
+
+<h4 class="sec">一、規則先看懂：繁星和個人申請只能選一邊</h4>
+<ul>
+<li><b>3 月 11～12 日</b>：繁星報名、繳費。</li>
+<li><b>3 月 18 日</b>：第 1～7 類學群公告錄取名單。</li>
+<li><b>3 月 23～24 日</b>：個人申請報名。</li>
+</ul>
+<p>繁星先放榜、個人申請後報名；繁星錄取者在報名開始前就已被排除，放棄也拿不回個人申請資格。</p>
+<h4 class="sec">二、什麼情況值得填繁星？先問自己一句話</h4>
+<p><b>「如果這個校系錄取了，我願意直接去讀，不再想個人申請的任何校系嗎？」</b>答案肯定就放心填；只是想保底，正是每年有人後悔的填法。</p>
+<h4 class="sec">三、填之前，先把兩邊都考慮一遍</h4>
+<p>把繁星的校排與比序門檻、個人申請的落點分布攤開來比，差距不大，繁星提早確定未必吃虧；個人申請能明顯往上跳，就要慎重。</p>
+<h4 class="sec">常見問題</h4>
+<p class="faq-q">Q：繁星錄取後放棄，可以報個人申請嗎？</p>
+<p class="faq-a">不行，放棄只能保留分發入學資格。</p>
+<p class="faq-q">Q：繁星沒錄取，會影響個人申請嗎？</p>
+<p class="faq-a">不會，照常參加個人申請。</p>
+<p style="margin-top:22px">不要把繁星當保底卡位，因為錄取的那一刻，另一條路就關閉了。先<span class="inline-cta">到 1111 落點分析查你的個人申請落點</span>，再決定繁星怎麼填。</p>
+
+<div class="ad ad-320x100 ad-full" role="img" aria-label="廣告版位 ARTICLE_M_01B，滿版寬約 354 乘 111，比例 3.2 比 1，與內文同寬，文末結論後、標籤之前">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">滿版寬 約 354 × 111</span><span class="ad-code">ARTICLE_M_01B</span>
+<span class="ad-note">文末結論後、標籤前 · P0 · 扁平型 3.2:1 · 與內文同寬 · 桌機在主圖下右側</span></div>
+
+<div class="tag-row"><span>#學測</span><span>#繁星推薦</span><span>#高中</span><span>#升學規劃</span></div>
+
+</div>
+
+<div class="other-zone">
+<div class="other-title">其他文章</div>
+<div class="other3">
+<div class="other-card"><div class="nthumb"></div><div><span>2026/12/14 · 學測</span><b>學測數 A、數 B 校系採計攻略：先看懂校系分則</b></div></div>
+<div class="other-card"><div class="nthumb"></div><div><span>2026/12/07 · 高中</span><b>英聽二試 12/12 登場！考前一週注意事項</b></div></div>
+<div class="other-ad-cell"><div class="ad ad-300x250" role="img" aria-label="廣告版位 ARTICLE_M_04，300 乘 250，比例 1.2 比 1，其他文章卡片列之後、footer 之前">
+<span class="ad-tag">廣告 AD</span><span class="ad-size">300 × 250</span><span class="ad-code">ARTICLE_M_04</span>
+<span class="ad-note">其他文章區 · P1 · 矩形 1.2:1 · 融入版面設計、保留廣告標示</span></div></div>
+</div>
+</div>
+</div></div>
+<div class="art-foot"><div class="copy">1111人力銀行 落點分析（RWD 假設版型）</div></div>
+<div class="to-top" aria-hidden="true">∧</div>
+</div>
+</div>
+</div>
+<div class="notes">
+<div class="note"><h3>為什麼這樣放</h3><ul>
+<li><strong>ARTICLE_D_01A／01B／M_01A／M_01B（P0）</strong>：主圖下、導言前是首選曝光位置，桌機左右並排雙框、每框 480×150（3.2:1，兩框＋間距 984px，接近填滿 1024 文章欄）；手機兩條皆滿版寬（與主圖／內文同寬，約 354×111）：主圖下只留一條（M_01A），第二條（M_01B）移到文末結論後、標籤前，避免一進文章就被兩條廣告堵住。數量與比例與桌機一致，素材等比縮放、不裁切。<strong>標題與主圖之間不放廣告</strong>，避免把標題和主圖拆開。</li>
+<li><strong>ARTICLE_D_02／M_02（P0，矩形 1.2:1）</strong>：導言結束、H2「一、」之前是自然的閱讀停頓點，桌機與手機同位置——桌機 300×250 置中，手機滿版寬約 354×295、與內文同寬（1.2:1）——這是<strong>文章中間唯一保留的版位</strong>；主圖下維持扁平型 3.2:1，不搶閱讀節奏。</li>
+<li><strong>標籤後不放廣告</strong>：標籤列後直接接其他文章（桌機、手機一致）；手機文末扁平型放在結論後、標籤前，桌機文末不放。</li>
+<li><strong>ARTICLE_D_05／M_04（P1，矩形 1.2:1）</strong>：其他文章區廣告，桌機與手機同為標準矩形 300×250——桌機放在卡片列第三欄、手機放在卡片列之後，同在其他文章區塊內；<strong>不再跟文章卡同寬同高</strong>，高度比旁邊卡片矮是刻意取捨，換取比例正確、不裁切。讀者讀完文章、瀏覽推薦時才出現；融入版面設計、保留「廣告 AD」標示。</li>
+</ul></div>
+<div class="note red"><h3>紅線與距離</h3><ul>
+<li>文章中間 in-article 矩形（1.2:1）<strong>只保留 1 個</strong>（桌機 D_02／手機 M_02，導言後），手機內文矩形一屏最多 1 個；其他文章區矩形（D_05／M_04）在內文之外、不計入 in-article 上限，但同樣<strong>融入版面設計、保留廣告標示</strong>。避開條列中間、FAQ 的 Q／A 之間。</li>
+<li>標籤後<strong>不放廣告</strong>，標籤列後直接接其他文章；手機文末扁平型（M_01B）在結論後、標籤前，不取代站內 CTA；廣告融入版面設計、保留廣告標示。</li>
+<li>每個版位<strong>以比例預留高度</strong>（aspect-ratio）防 CLS；桌機與手機共用扁平型／矩形兩種素材（960×300、600×500），不做 sticky bottom（已有 sticky header）。</li>
+</ul></div>
+<div class="note"><h3>先修 500，再談曝光</h3><ul>
+<li>放榜週三篇高流量文章目前回傳 <strong>500</strong>，修復前<strong>不列入曝光承諾</strong>。</li>
+<li>版位可先開發，等文章修復、流量確認後再對外報價。</li>
+</ul></div>
+</div>
+</section>
+
+<!-- ================= 版位清單 ================= -->
+<section class="panel" id="panel-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+<div class="panel-head"><h2>版位清單（兩種長寬比、桌機手機盡量同配置）</h2>
+<p><strong>原則一：只用兩種常用長寬比</strong>——扁平型 <strong>3.2:1</strong>（320×100 的比例，素材交 960×300）共 12 個、矩形 <strong>1.2:1</strong>（300×250 的比例，素材交 600×500）共 4 個，廠商交兩張素材即可全站投放，各版位等比縮放、<strong>不裁切、不變形</strong>。<strong>原則二：網頁版與手機版配置盡量一樣</strong>——同比例、同數量，手機位置分散：首頁手機滿版寬兩條分置入學管道說明上／下、PeiPei 熱聊下方一條與其他活動卡片列下方一條，文章手機扁平型與導言後矩形滿版寬、主圖下只留一條、第二條移文末標籤前。共 <span class="pv">16 個</span>（首頁桌機 4＋手機 4、文章桌機 4＋手機 4）；另列落點結果頁暫定建議（沿用扁平型 3.2:1）。手機寬度依機型不同（常見 CSS 寬 360／390／430）時，滿版寬版位寬度 100%（與版面／主圖／內文同寬，含手機導言後矩形）、其餘矩形版位 min(300px, 100%)、高度由 aspect-ratio 自動算，等比縮放、比例不變；桌機視窗變窄時雙框同理等比縮小。曝光上限以放榜週（2026/02/25–03/03）瀏覽量計，<strong>路徑為舊版</strong>，以對應現站頁型估算：首頁 129,376、舊落點頁流量 28,981 併入首頁／落點輸入頁型參考、文章依篇；實際曝光需再乘可視率 × 填充率，手機為 RWD 同一 URL，舊 /m/ 數字僅供裝置佔比參考。</p></div>
+
+<div class="table-wrap"><table class="inv">
+<thead><tr><th>優先序</th><th>頁面／裝置</th><th>版位代碼</th><th>位置</th><th>顯示尺寸（比例）</th><th>曝光上限</th></tr></thead>
+<tbody>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">首頁桌機</td><td data-l="版位代碼"><code>HOME_D_01A</code></td><td data-l="位置">工具（主卡）下方雙框左、入學管道說明上方，置中（手機分置說明上／下）</td><td data-l="尺寸" class="num">480×150（3.2:1）</td><td data-l="曝光上限" class="num">129,376</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">首頁桌機</td><td data-l="版位代碼"><code>HOME_D_01B</code></td><td data-l="位置">工具（主卡）下方雙框右、入學管道說明上方，置中（手機分置說明上／下）</td><td data-l="尺寸" class="num">480×150（3.2:1）</td><td data-l="曝光上限" class="num">129,376</td></tr>
+<tr><td data-l="優先序"><span class="p p2">P2</span></td><td data-l="頁面／裝置">首頁桌機</td><td data-l="版位代碼"><code>HOME_D_03A</code></td><td data-l="位置">其他活動下方雙框左／footer 前，置中（與工具下方雙框同配置；與活動宣傳卡區隔）</td><td data-l="尺寸" class="num">480×150（3.2:1）</td><td data-l="曝光上限" class="num">129,376</td></tr>
+<tr><td data-l="優先序"><span class="p p2">P2</span></td><td data-l="頁面／裝置">首頁桌機</td><td data-l="版位代碼"><code>HOME_D_03B</code></td><td data-l="位置">其他活動下方雙框右／footer 前，置中（與工具下方雙框同配置；與活動宣傳卡區隔）</td><td data-l="尺寸" class="num">480×150（3.2:1）</td><td data-l="曝光上限" class="num">129,376</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">首頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>HOME_M_01A</code></td><td data-l="位置">主卡下方、高中升大學入學管道說明上方，滿版寬與上方版面同寬</td><td data-l="尺寸" class="num">滿版寬 約354×111（3.2:1，依機型等比）</td><td data-l="曝光上限" class="num">129,376（與桌機同頁型合計）</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">首頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>HOME_M_01B</code></td><td data-l="位置">高中升大學入學管道說明下方，滿版寬與上方版面同寬</td><td data-l="尺寸" class="num">滿版寬 約354×111（3.2:1，依機型等比）</td><td data-l="曝光上限" class="num">129,376（與桌機同頁型合計）</td></tr>
+<tr><td data-l="優先序"><span class="p p2">P2</span></td><td data-l="頁面／裝置">首頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>HOME_M_03A</code></td><td data-l="位置">PeiPei 熱聊下方、「其他活動」標題上方，滿版寬與上方版面同寬，白色底與上方熱聊區相同（與活動宣傳卡區隔）</td><td data-l="尺寸" class="num">滿版寬 約354×111（3.2:1，依機型等比）</td><td data-l="曝光上限" class="num">129,376（與桌機同頁型合計）</td></tr>
+<tr><td data-l="優先序"><span class="p p2">P2</span></td><td data-l="頁面／裝置">首頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>HOME_M_03B</code></td><td data-l="位置">其他活動卡片列（單行橫向卷軸）下方／footer 前，滿版寬與上方版面同寬（與活動宣傳卡區隔）</td><td data-l="尺寸" class="num">滿版寬 約354×111（3.2:1，依機型等比）</td><td data-l="曝光上限" class="num">129,376（與桌機同頁型合計）</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">文章頁桌機</td><td data-l="版位代碼"><code>ARTICLE_D_01A</code></td><td data-l="位置">主圖下方雙框左、導言之前，置中（手機主圖下只留一條）</td><td data-l="尺寸" class="num">480×150（3.2:1）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">文章頁桌機</td><td data-l="版位代碼"><code>ARTICLE_D_01B</code></td><td data-l="位置">主圖下方雙框右、導言之前，置中（手機此條移至文末標籤前）</td><td data-l="尺寸" class="num">480×150（3.2:1）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">文章頁桌機</td><td data-l="版位代碼"><code>ARTICLE_D_02</code></td><td data-l="位置">導言結束、H2「一、」之前，置中（文章中間唯一版位）</td><td data-l="尺寸" class="num">300×250（1.2:1）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p p1">P1</span></td><td data-l="頁面／裝置">文章頁桌機</td><td data-l="版位代碼"><code>ARTICLE_D_05</code></td><td data-l="位置">其他文章區卡片列第三欄，置中；融入版面設計、保留廣告標示</td><td data-l="尺寸" class="num">300×250（1.2:1）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">文章頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>ARTICLE_M_01A</code></td><td data-l="位置">主圖下方、導言之前，滿版寬與主圖同寬（手機主圖下只留一條）</td><td data-l="尺寸" class="num">滿版寬 約354×111（3.2:1，依機型等比）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">文章頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>ARTICLE_M_01B</code></td><td data-l="位置">文末結論後、標籤之前，滿版寬與內文同寬（桌機在主圖下右側）</td><td data-l="尺寸" class="num">滿版寬 約354×111（3.2:1，依機型等比）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p p0">P0</span></td><td data-l="頁面／裝置">文章頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>ARTICLE_M_02</code></td><td data-l="位置">導言結束、H2「一、」之前，滿版寬與內文同寬（文章中間唯一版位）</td><td data-l="尺寸" class="num">滿版寬 約354×295（1.2:1，依機型等比）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p p1">P1</span></td><td data-l="頁面／裝置">文章頁手機（RWD，待實測）</td><td data-l="版位代碼"><code>ARTICLE_M_04</code></td><td data-l="位置">其他文章區卡片列之後、footer 之前，置中；融入版面設計、保留廣告標示</td><td data-l="尺寸" class="num">300×250（1.2:1）</td><td data-l="曝光上限" class="num">依篇計（500 修復前不承諾）</td></tr>
+<tr><td data-l="優先序"><span class="p pt">暫定</span></td><td data-l="頁面／裝置">落點結果頁（未實測）</td><td data-l="版位代碼"><code>RESULT_*（暫定）</code></td><td data-l="位置">結果列表 in-feed（前幾筆結果之後）——待實測結果頁版型後再定版位（沿用扁平型 3.2:1）</td><td data-l="尺寸" class="num">320×100（3.2:1）</td><td data-l="曝光上限" class="num">28,981（舊落點頁流量參考）</td></tr>
+</tbody></table></div>
+<p class="cap-note">曝光上限為放榜週瀏覽量對應現站頁型的估算，實際曝光需再乘<strong>可視率 × 填充率</strong>，不可直接以瀏覽量對外承諾。舊路徑 /school、/choose_school、/m/exam_papers 等現站不存在，對應版位已移除；若之後有新頁面再另行規劃。</p>
+
+<h3 style="margin:30px 0 0;font-size:20px">對使用的影響與控管</h3>
+<div class="notes" style="margin-top:14px">
+<div class="note"><h3>低影響：不擋核心操作</h3><ul>
+<li>廣告都在<strong>操作完成後或區塊之間</strong>，不擋成績輸入、篩選、「立即分析」與儲存志願。</li>
+<li><strong>首屏不加頂部橫幅</strong>，不把表單與 CTA 推離首屏。</li>
+<li>新聞列表與 PeiPei 熱聊之間不插廣告；手機僅在熱聊下方、其他活動標題前放 HOME_M_03A 一條，桌機熱聊下方不放廣告。</li>
+</ul></div>
+<div class="note red"><h3>中風險：要盯住的地方</h3><ul>
+<li><strong>兩條原則的取捨</strong>：只用扁平型 3.2:1 與矩形 1.2:1、桌機手機盡量同配置，代價是<strong>桌機雙框不填滿版心切齊主卡／主圖</strong>（雙框 984px 置中於約 1300px 版心、左右留白）、<strong>其他文章區廣告不再跟文章卡同高</strong>（300×250 比卡片矮）、<strong>手機位置與桌機不完全相同</strong>（首頁工具下分置說明上／下、其他活動相關兩條分置 PeiPei 熱聊下方與卡片列下方，文章第二條移文末；數量與桌機一致）。換到的是首屏與文章不被兩條廣告堵住、素材永遠不裁切不變形，廠商只交兩張素材，手機機型寬度不同也只是等比縮放。矩形僅限文章導言後（中間只保留 1 個）與其他文章區、標籤後不放廣告；仍靠 <strong>P0／P1／P2 分階段上線</strong>控管，指標變差先下架 P1／P2。</li>
+<li>文章內文穿插廣告會<strong>打斷閱讀</strong>。</li>
+<li>頁尾版位可能與<strong>「其他活動」宣傳卡混淆</strong>；其他文章區廣告融入版面設計、保留「廣告」標示。</li>
+<li>版位未預留高度會造成 <strong>CLS 版面跳動</strong>；靠近 CTA 或連結時有<strong>誤觸</strong>風險。</li>
+</ul></div>
+<div class="note"><h3>控管方式</h3><ul>
+<li><strong>先上 P0、分段上線</strong>，確認無負面影響再開 P1／P2。</li>
+<li>廣告容器<strong>以 aspect-ratio 預留高度</strong>、清楚<strong>標示「廣告」</strong>，與 CTA／連結保持間距；滿版寬版位（含手機導言後矩形）寬度 100%、其餘矩形 min(300px, 100%)，窄螢幕等比縮放不變形。</li>
+<li>手機<strong>首屏與文章內文每屏最多 1 個廣告</strong>，首頁兩條分置 PeiPei 熱聊下方與其他活動卡片列下方、中間隔著其他活動標題與卡片列（P2，分段上線觀察）；不做彈窗、插頁、底部 sticky。</li>
+<li>上線後監看<strong>完成分析率、儲存志願率、跳出率、誤觸率</strong>，指標變差就先下架 P1／P2。</li>
+</ul></div>
+</div>
+
+<div class="notes">
+<div class="note"><h3>共同原則</h3><ul>
+<li><strong>不擋操作</strong>：成績輸入、「立即分析」、搜尋、篩選周邊不放廣告；不放公告跑馬燈上方。</li>
+<li><strong>融入版面設計、保留廣告標示</strong>：廣告版位融入版面設計，與內容卡片風格一致，保留「廣告」標示。</li>
+<li><strong>以比例預留高度</strong>：容器用 aspect-ratio（3.2:1／1.2:1）先佔位，避免載入造成版面跳動（CLS），寬度隨螢幕等比縮放。</li>
+<li><strong>兩種長寬比、桌機手機盡量同配置</strong>：全站只用扁平型 3.2:1（素材 960×300）與矩形 1.2:1（素材 600×500），同比例、同數量；桌機雙框左右並排（480×150），手機首頁滿版寬分置說明上／下、PeiPei 熱聊下方一條與其他活動卡片列下方一條，文章扁平型滿版寬、主圖下只留一條且第二條移文末標籤前；全部等比縮放、不裁切、不變形，標籤後不放廣告。</li>
+</ul></div>
+<div class="note"><h3>分段上線與待確認</h3><ul>
+<li><strong>先上 P0</strong>：HOME_D_01A／01B、HOME_M_01A／01B、ARTICLE_D_01A／01B、D_02、ARTICLE_M_01A／01B、M_02。</li>
+<li>上線後監看<strong>跳出率、完成分析率</strong>，確認無負面影響再開 P1／P2。</li>
+<li><strong>待實測</strong>：手機 RWD 實際版型、落點結果頁版型——實測後再定 RESULT 版位。</li>
+<li><strong>先修 500 文章</strong>，修復並確認流量後，文章頁版位才列入曝光承諾。</li>
+</ul></div>
+</div>
+</section>
+
+<footer class="page-foot">
+本頁為內部討論用假想版型，依 2026-12-17 現站實地瀏覽（桌機、未登入、未送表單）與 2026-12-18 指定文章頁實地瀏覽重畫，非現站截圖；手機版為 RWD 假設、落點結果頁未實測。流量依據：115 學測放榜後一週 2026/02/25–03/03 頁面瀏覽量（前 15 名合計 200,318，路徑為舊版）。
+</footer>
+</div>
+<script>
+(function(){
+var tabs=Array.prototype.slice.call(document.querySelectorAll('.tab'));
+function select(tab,focus){tabs.forEach(function(t){var on=t===tab;t.setAttribute('aria-selected',on?'true':'false');document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});if(focus)tab.focus();}
+tabs.forEach(function(tab,i){
+tab.addEventListener('click',function(){select(tab,false);});
+tab.addEventListener('keydown',function(e){var j=null;
+if(e.key==='ArrowRight')j=(i+1)%tabs.length;
+if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;
+if(j!==null){e.preventDefault();select(tabs[j],true);}});
+});
+})();
+</script>
+</body>
+</html>
